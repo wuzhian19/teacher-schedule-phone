@@ -45,62 +45,54 @@
   const escapeHtml = (s) => String(s == null ? '' : s).replace(/[&<>"]/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  // ===== 主题（与桌面端一致，共 8 套；手机用 localStorage 持久化）=====
-  // dark=true 深色系，用于分组
-  const THEMES = [
-    { key: 'midnight', name: '午夜蓝', bg: '#0f172a', accent: '#38bdf8', dark: true },
-    { key: 'forest', name: '森林绿', bg: '#0c1f17', accent: '#4fd1a5', dark: true },
-    { key: 'night', name: '夜晚·网易云红', bg: 'linear-gradient(160deg,#141414,#241416)', accent: '#E60026', dark: true },
-    { key: 'paper', name: '纸感浅', bg: '#f5f3ee', accent: '#2563eb', dark: false },
-    { key: 'mint', name: '薄荷浅', bg: '#eef7f5', accent: '#1aa68f', dark: false },
-    { key: 'klein', name: '克莱因蓝', bg: '#FFFFFF', accent: '#002FA7', dark: false },
-    { key: 'memphis', name: '孟菲斯', bg: '#FFFFFF', accent: '#4D96FF', dark: false },
-    { key: 'nordic', name: '北欧清新', bg: '#FFFFFF', accent: '#A8C0D8', dark: false },
-    { key: 'day', name: '白天·网易云红', bg: 'linear-gradient(135deg,#ffffff,#C20C0C)', accent: '#C20C0C', dark: false },
+  // ===== 外观：只有浅色 / 深色 / 跟随系统（与桌面端、安卓 App 完全一致）=====
+  // 2026-12-09 精简：原来 8 套配色 + 定时/日落自动昼夜全部移除。
+  const THEME_MODES = [
+    { key: 'light', name: '浅色' },
+    { key: 'dark', name: '深色' },
+    { key: 'system', name: '跟随系统' },
   ];
-  const THEME_KEY = 'ts-phone-theme';
-  const THEME_AUTO_KEY = 'ts-phone-theme-auto';
-  function getThemeAuto() { try { return JSON.parse(localStorage.getItem(THEME_AUTO_KEY) || 'null'); } catch (e) { return null; } }
-  function applyThemeName(k) {
-    const key = k || 'midnight';
-    if (key === 'midnight') document.documentElement.removeAttribute('data-theme');
-    else document.documentElement.setAttribute('data-theme', key);
+  // 老主题 key → 新 key（保证用户历史设置不丢）
+  const LEGACY_THEME = {
+    midnight: 'dark', forest: 'dark', night: 'dark',
+    paper: 'light', mint: 'light', klein: 'light',
+    memphis: 'light', nordic: 'light', day: 'light',
+  };
+  const THEME_KEY = 'ts-phone-theme';   // 存的是模式：light / dark / system
+  function normThemeMode(key) {
+    const k = String(key || '').trim();
+    if (k === 'light' || k === 'dark' || k === 'system') return k;
+    return LEGACY_THEME[k] || 'dark';
   }
   function systemPrefersDark() {
     try { return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; }
-    catch (e) { return false; }
+    catch (e) { return true; }
   }
-  function effectiveTheme() {
-    const auto = getThemeAuto();
-    if (auto && auto.enabled) {
-      if (auto.mode === 'system') {
-        // 跟随系统深色/浅色模式
-        return systemPrefersDark() ? (auto.nightTheme || 'night') : (auto.dayTheme || 'day');
-      }
-      if (window.ScheduleLogic && window.ScheduleLogic.resolveAutoTheme) {
-        return window.ScheduleLogic.resolveAutoTheme(auto, new Date());
-      }
-    }
-    let k = 'midnight';
-    try { k = localStorage.getItem(THEME_KEY) || 'midnight'; } catch (e) {}
-    return k;
+  function resolveThemeMode(mode) {
+    return mode === 'system' ? (systemPrefersDark() ? 'dark' : 'light') : mode;
   }
-  function applyEffectiveTheme() { applyThemeName(effectiveTheme()); }
-  // 用一份「尚未保存」的昼夜配置直接算出生效主题（设置面板即时预览用）
-  function effectiveThemeOfCfg(cfg) {
-    if (cfg && cfg.enabled) {
-      if (cfg.mode === 'system') return systemPrefersDark() ? (cfg.nightTheme || 'night') : (cfg.dayTheme || 'day');
-      if (window.ScheduleLogic && window.ScheduleLogic.resolveAutoTheme) return window.ScheduleLogic.resolveAutoTheme(cfg, new Date());
-    }
-    return effectiveTheme();
+  function applyThemeName(key) {
+    const actual = resolveThemeMode(normThemeMode(key));
+    document.documentElement.setAttribute('data-theme', actual);
+    // 同步状态栏颜色（安卓 Chrome / iOS Safari 都认）
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', actual === 'dark' ? '#1c1c1e' : '#f2f2f7');
   }
-  // 系统深浅色切换时立即跟随（mode=system 时生效）
+  function currentThemeMode() {
+    try { return normThemeMode(localStorage.getItem(THEME_KEY) || 'dark'); } catch (e) { return 'dark'; }
+  }
+  function applyEffectiveTheme() { applyThemeName(currentThemeMode()); }
+  // 系统深浅色一变就立刻跟随（仅 mode=system 时生效）
   try {
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-      applyEffectiveTheme();
+      if (currentThemeMode() === 'system') applyEffectiveTheme();
     });
   } catch (e) { /* 老内核不支持就跳过 */ }
-  function saveTheme(key) { try { localStorage.setItem(THEME_KEY, key); } catch (e) {} applyThemeName(key); }
+  function saveTheme(mode) {
+    const m = normThemeMode(mode);
+    try { localStorage.setItem(THEME_KEY, m); } catch (e) {}
+    applyThemeName(m);
+  }
   function loadTheme() { applyEffectiveTheme(); }
 
   const state = { periods: [], courses: [], settings: {}, holidays: [], mode: 'lan', weekOffset: 0 };
@@ -672,71 +664,31 @@
   $('wkNext').onclick = () => { state.weekOffset += 1; renderWeek(); };
   $('wkToday').onclick = () => { state.weekOffset = 0; renderWeek(); };
 
-  function themeChipsHtml(list, cur) {
-    return list.map((t) => `<div class="theme-chip${t.key === cur ? ' active' : ''}" data-theme="${t.key}"><span class="sw" style="background:${/gradient/.test(t.bg) ? t.bg : 'linear-gradient(135deg,' + t.bg + ',' + (t.accent || t.bg) + ')'}"></span><span class="nm">${t.name}</span></div>`).join('');
-  }
-  const CITY_LIST = (window.ScheduleLogic && window.ScheduleLogic.CITIES) ? Object.keys(window.ScheduleLogic.CITIES) : ['北京', '上海', '广州', '深圳', '成都', '杭州', '武汉', '西安', '南京', '重庆'];
-  /* 配色选择器：分组（深/浅）+ 自动昼夜，手机端用 localStorage 持久化 */
+  /* 外观选择器：只有浅色 / 深色 / 跟随系统三选一（2026-12-09 精简） */
   function openThemePicker() {
-    let cur = (() => { try { return localStorage.getItem(THEME_KEY) || 'midnight'; } catch (e) { return 'midnight'; } })();
-    const auto = getThemeAuto() || { enabled: false };
-    const autoOn = !!auto.enabled;
-    openModal('界面配色', `
-      <div class="sub-title">深色系</div>
-      <div class="theme-grid" id="tgDark">${themeChipsHtml(THEMES.filter((t) => t.dark), cur)}</div>
-      <div class="sub-title">浅色系</div>
-      <div class="theme-grid" id="tgLight">${themeChipsHtml(THEMES.filter((t) => !t.dark), cur)}</div>
-      <div class="sub-title" style="margin-top:14px">自动昼夜</div>
-      <div class="toggle"><div class="switch${autoOn ? ' on' : ''}" id="autoTheme"></div> 启用自动昼夜</div>
-      <div id="autoCfg" style="display:${autoOn ? 'block' : 'none'}">
-        <div class="field"><label>切换方式</label>
-          <select id="autoMode">
-            <option value="system" ${auto.mode === 'system' ? 'selected' : ''}>跟随系统（深色/浅色模式）</option>
-            <option value="timed" ${auto.mode === 'timed' ? 'selected' : ''}>定时</option>
-            <option value="sunset" ${auto.mode === 'sunset' ? 'selected' : ''}>按日落</option>
-          </select>
-        </div>
-        <div class="row">
-          <div class="field"><label>白天</label><select id="dayTheme">${THEMES.map((t) => `<option value="${t.key}" ${(auto.dayTheme || 'day') === t.key ? 'selected' : ''}>${t.name}</option>`).join('')}</select></div>
-          <div class="field"><label>夜晚</label><select id="nightTheme">${THEMES.map((t) => `<option value="${t.key}" ${(auto.nightTheme || 'night') === t.key ? 'selected' : ''}>${t.name}</option>`).join('')}</select></div>
-        </div>
-        <div id="timedCfg" style="display:${auto.mode === 'timed' ? 'block' : 'none'}">
-          <div class="row">
-            <div class="field"><label>白天从</label><input id="dayTime" type="time" value="${auto.dayTime || '07:00'}"></div>
-            <div class="field"><label>夜晚从</label><input id="nightTime" type="time" value="${auto.nightTime || '19:00'}"></div>
-          </div>
-        </div>
-        <div id="sunsetCfg" style="display:${auto.mode === 'sunset' ? 'block' : 'none'}">
-          <div class="field"><label>城市</label><select id="city">${CITY_LIST.map((c) => `<option value="${c}" ${(auto.city || '北京') === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
-        </div>
+    const cur = currentThemeMode();
+    openModal('外观', `
+      <div class="radio-group">
+        ${THEME_MODES.map((m) => `
+          <label class="radio-row${m.key === cur ? ' active' : ''}" data-mode="${m.key}">
+            <input type="radio" name="themeMode" value="${m.key}" ${m.key === cur ? 'checked' : ''}>
+            <span>${m.name}</span>
+          </label>`).join('')}
       </div>
     `);
-    const paint = () => {
-      const on = $('autoTheme').classList.contains('on');
-      $('mBody').querySelectorAll('.theme-chip').forEach((c) => c.classList.toggle('active', c.dataset.theme === cur && !on));
-    };
-    const bind = (grid) => $(grid).querySelectorAll('.theme-chip').forEach((c) => {
-      c.onclick = () => { cur = c.dataset.theme; saveTheme(cur); $('autoTheme').classList.remove('on'); $('autoCfg').style.display = 'none'; paint(); };
+    const rows = $('mBody').querySelectorAll('.radio-row');
+    rows.forEach((row) => {
+      row.onclick = () => {
+        const mode = row.dataset.mode;
+        saveTheme(mode);
+        rows.forEach((r) => {
+          const on = r === row;
+          r.classList.toggle('active', on);
+          const input = r.querySelector('input');
+          if (input) input.checked = on;
+        });
+      };
     });
-    bind('tgDark'); bind('tgLight');
-    function buildAuto() {
-      return { enabled: true, mode: $('autoMode').value, dayTheme: $('dayTheme').value, nightTheme: $('nightTheme').value, dayTime: $('dayTime').value || '07:00', nightTime: $('nightTime').value || '19:00', city: $('city').value };
-    }
-    function saveAuto(cfg) { try { localStorage.setItem(THEME_AUTO_KEY, JSON.stringify(cfg)); } catch (e) {} }
-    $('autoTheme').onclick = () => {
-      const on = $('autoTheme').classList.toggle('on');
-      $('autoCfg').style.display = on ? 'block' : 'none';
-      if (on) { const cfg = buildAuto(); saveAuto(cfg); applyThemeName(effectiveThemeOfCfg(cfg)); }
-      else { saveAuto({ enabled: false }); applyThemeName(cur); }
-      paint();
-    };
-    $('autoMode').onchange = () => {
-      const m = $('autoMode').value;
-      $('timedCfg').style.display = m === 'timed' ? 'block' : 'none';
-      $('sunsetCfg').style.display = m === 'sunset' ? 'block' : 'none';
-      if ($('autoTheme').classList.contains('on')) { const cfg = buildAuto(); saveAuto(cfg); applyThemeName(effectiveThemeOfCfg(cfg)); }
-    };
-    paint();
   }
 
   /* ---------- 课堂计时器（全屏投影：大字倒计时，实验/限时练习用） ---------- */

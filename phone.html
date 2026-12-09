@@ -21,80 +21,23 @@
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-    /* ===== 主题变量：与桌面端 8 套配色一致 ===== */
-    :root, [data-theme="midnight"] {
-      --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #e2e8f0; --dim: #94a3b8;
-      --accent: #38bdf8; --accent-strong: #2563eb; --seg: #334155; --seg-text: #7dd3fc;
-      --cell-has: rgba(37,99,235,0.45); --temp: #fb923c; --danger: #7f1d1d; --danger-text: #fecaca;
-      --holiday: #fdba74; --holiday-bg: rgba(251,146,60,0.22); --holiday-band: rgba(251,146,60,0.16);
-      --parity-odd-bg: rgba(56,225,198,0.20); --parity-odd-tx: #5eead4;
-      --parity-even-bg: rgba(168,130,255,0.20); --parity-even-tx: #c4b5fd;
+    /* ===== 主题变量：只有浅色 / 深色两套，与桌面端、安卓 App 完全一致 =====
+       2026-12-09 精简：原来 8 套配色全部移除，「跟随系统」由 JS 解析成这两者之一。 */
+    :root, [data-theme="dark"] {
+      --bg: #1c1c1e; --card: #2c2c2e; --border: #3a3a3c; --text: #f2f2f7; --dim: #aeaeb2;
+      --accent: #0a84ff; --accent-strong: #409cff; --seg: #3a3a3c; --seg-text: #409cff;
+      --cell-has: rgba(10,132,255,0.28); --temp: #ff9f0a; --danger: #ff453a; --danger-text: #ffffff;
+      --holiday: #ff9f0a; --holiday-bg: rgba(255,159,10,0.18); --holiday-band: rgba(255,159,10,0.12);
+      --parity-odd-bg: rgba(10,132,255,0.20); --parity-odd-tx: #409cff;
+      --parity-even-bg: rgba(255,159,10,0.20); --parity-even-tx: #ff9f0a;
     }
-    [data-theme="forest"] { /* 森林绿 */
-      --bg: #0c1f17; --card: #113025; --border: #1d4a36; --text: #dff5e9; --dim: #8fc4a8;
-      --accent: #4fd1a5; --accent-strong: #1f9d74; --seg: #143428; --seg-text: #8fe6c4;
-      --cell-has: rgba(31,157,116,0.42); --temp: #ffc277; --danger: #4a1410; --danger-text: #ffc9bd;
-      --holiday: #ffd08a; --holiday-bg: rgba(255,170,90,0.20); --holiday-band: rgba(255,170,90,0.13);
-      --parity-odd-bg: rgba(56,225,198,0.20); --parity-odd-tx: #5eead4;
-      --parity-even-bg: rgba(168,130,255,0.20); --parity-even-tx: #c4b5fd;
-    }
-    [data-theme="paper"] { /* 纸感浅 */
-      --bg: #f5f3ee; --card: #ffffff; --border: #e3ddd2; --text: #2b2b28; --dim: #8a857a;
-      --accent: #2563eb; --accent-strong: #2563eb; --seg: #efe9dd; --seg-text: #9a6b2f;
-      --cell-has: rgba(37,99,235,0.16); --temp: #e8822e; --danger: #f3d6d2; --danger-text: #b4231c;
-      --holiday: #e8822e; --holiday-bg: rgba(232,130,46,0.14); --holiday-band: rgba(232,130,46,0.09);
-      --parity-odd-bg: rgba(13,148,136,0.16); --parity-odd-tx: #0f766e;
-      --parity-even-bg: rgba(124,58,237,0.16); --parity-even-tx: #6d28d9;
-    }
-    [data-theme="mint"] { /* 薄荷浅 */
-      --bg: #eef7f5; --card: #ffffff; --border: #d8eae6; --text: #1f332e; --dim: #6f8c84;
-      --accent: #1aa68f; --accent-strong: #128a76; --seg: #e0f1ec; --seg-text: #0f7a66;
-      --cell-has: rgba(26,166,143,0.16); --temp: #e8732e; --danger: #f3dcd6; --danger-text: #b4231c;
-      --holiday: #e8732e; --holiday-bg: rgba(232,115,46,0.14); --holiday-band: rgba(232,115,46,0.09);
-      --parity-odd-bg: rgba(13,148,136,0.16); --parity-odd-tx: #0f766e;
-      --parity-even-bg: rgba(124,58,237,0.16); --parity-even-tx: #6d28d9;
-    }
-    [data-theme="klein"] { /* 高级极简 · 克莱因蓝 */
-      --bg: #FFFFFF; --card: #ffffff; --border: rgba(17, 17, 17, 0.12); --text: #111111; --dim: #6B7280;
-      --accent: #002FA7; --accent-strong: #002FA7; --seg: #ffffff; --seg-text: #002FA7;
-      --cell-has: rgba(0, 47, 167, 0.14); --temp: #FF6B35; --danger: #C0392B; --danger-text: #FFFFFF;
-      --holiday: #FF6B35; --holiday-bg: rgba(255, 107, 53, 0.16); --holiday-band: rgba(255, 107, 53, 0.1);
-      --parity-odd-bg: rgba(0, 47, 167, 0.18); --parity-odd-tx: #002FA7;
-      --parity-even-bg: rgba(255, 107, 53, 0.18); --parity-even-tx: #FF6B35;
-    }
-    [data-theme="memphis"] { /* 艺术撞色 · 孟菲斯 */
-      --bg: #FFFFFF; --card: #ffffff; --border: rgba(26, 26, 26, 0.12); --text: #1A1A1A; --dim: #6B7280;
-      --accent: #4D96FF; --accent-strong: #4D96FF; --seg: #ffffff; --seg-text: #9B5DE5;
-      --cell-has: rgba(77, 150, 255, 0.14); --temp: #FF6B6B; --danger: #E03E3E; --danger-text: #FFFFFF;
-      --holiday: #FF6B6B; --holiday-bg: rgba(255, 107, 107, 0.16); --holiday-band: rgba(255, 107, 107, 0.1);
-      --parity-odd-bg: rgba(155, 93, 229, 0.18); --parity-odd-tx: #9B5DE5;
-      --parity-even-bg: rgba(77, 150, 255, 0.18); --parity-even-tx: #4D96FF;
-    }
-    [data-theme="nordic"] { /* 自然治愈 · 北欧清新 */
-      --bg: #FFFFFF; --card: #ffffff; --border: rgba(43, 51, 64, 0.12); --text: #2B3340; --dim: #7A8694;
-      --accent: #A8C0D8; --accent-strong: #A8C0D8; --seg: #ffffff; --seg-text: #9CAF88;
-      --cell-has: rgba(168, 192, 216, 0.14); --temp: #D4A373; --danger: #C0654B; --danger-text: #FFFFFF;
-      --holiday: #D4A373; --holiday-bg: rgba(212, 163, 115, 0.16); --holiday-band: rgba(212, 163, 115, 0.1);
-      --parity-odd-bg: rgba(156, 175, 136, 0.18); --parity-odd-tx: #9CAF88;
-      --parity-even-bg: rgba(168, 192, 216, 0.18); --parity-even-tx: #A8C0D8;
-    }
-    /* 白天·网易云红：白底 + 中国红 #C20C0C */
-    [data-theme="day"] {
-      --bg: #f5f5f7; --card: #ffffff; --border: rgba(194, 12, 12, 0.14); --text: #1a1a1a; --dim: #6b6b6b;
-      --accent: #C20C0C; --accent-strong: #C20C0C; --seg: #f7f7f8; --seg-text: #C20C0C;
-      --cell-has: rgba(194, 12, 12, 0.14); --temp: #E6781E; --danger: #D6453F; --danger-text: #ffffff;
-      --holiday: #C20C0C; --holiday-bg: rgba(194, 12, 12, 0.12); --holiday-band: rgba(194, 12, 12, 0.08);
-      --parity-odd-bg: rgba(194, 12, 12, 0.14); --parity-odd-tx: #C20C0C;
-      --parity-even-bg: rgba(230, 0, 38, 0.14); --parity-even-tx: #E60026;
-    }
-    /* 夜晚·网易云红：近黑底 #141414 + 亮红 #E60026 */
-    [data-theme="night"] {
-      --bg: #141414; --card: #1f1f1f; --border: rgba(255, 255, 255, 0.10); --text: #f5f5f5; --dim: #9a9a9a;
-      --accent: #E60026; --accent-strong: #E60026; --seg: #2a2a2a; --seg-text: #ff6b6f;
-      --cell-has: rgba(230, 0, 38, 0.18); --temp: #ff8a5b; --danger: #ff6b6b; --danger-text: #ffffff;
-      --holiday: #ff6b6b; --holiday-bg: rgba(230, 0, 38, 0.18); --holiday-band: rgba(230, 0, 38, 0.10);
-      --parity-odd-bg: rgba(230, 0, 38, 0.18); --parity-odd-tx: #ff6b6f;
-      --parity-even-bg: rgba(255, 77, 111, 0.18); --parity-even-tx: #ff4d6f;
+    [data-theme="light"] {
+      --bg: #f2f2f7; --card: #ffffff; --border: #e5e5ea; --text: #1c1c1e; --dim: #8e8e93;
+      --accent: #007aff; --accent-strong: #0051d5; --seg: #f2f2f7; --seg-text: #007aff;
+      --cell-has: rgba(0,122,255,0.14); --temp: #ff9500; --danger: #ff3b30; --danger-text: #ffffff;
+      --holiday: #ff9500; --holiday-bg: rgba(255,149,0,0.14); --holiday-band: rgba(255,149,0,0.09);
+      --parity-odd-bg: rgba(0,122,255,0.14); --parity-odd-tx: #007aff;
+      --parity-even-bg: rgba(255,149,0,0.14); --parity-even-tx: #ff9500;
     }
 
     body { margin: 0 auto; max-width: 640px; font-family: "Times New Roman", "SimSun", "Songti SC", serif;
@@ -206,12 +149,13 @@
     .row { display: flex; gap: 8px; }
     .row .field { flex: 1; }
     .hint { color: var(--dim); font-size: 12px; line-height: 1.5; }
-    /* 配色选择器 */
-    .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 6px 0 10px; }
-    .theme-chip { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); cursor: pointer; }
-    .theme-chip.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56,189,248,.30); }
-    .theme-chip .sw { width: 22px; height: 22px; border-radius: 6px; flex: none; border: 1px solid rgba(127,127,127,.3); }
-    .theme-chip .nm { font-size: 13px; color: var(--text); }
+    /* 配色选择器（2026-12-09 精简为浅色/深色/跟随系统三选一） */
+    .radio-group { display: flex; flex-direction: column; gap: 2px; margin: 6px 0 10px; }
+    .radio-row { display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+      border-radius: 12px; cursor: pointer; font-size: 15px; border: 1px solid var(--border);
+      background: var(--bg); }
+    .radio-row.active { border-color: var(--accent); background: var(--accent-soft, rgba(10,132,255,0.12)); font-weight: 600; }
+    .radio-row input[type="radio"] { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
     /* 分组标题 + 自动昼夜开关 */
     .sub-title { font-size: 12px; font-weight: 700; color: var(--dim); margin: 12px 0 6px; }
     .toggle { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 14px; color: var(--text); }
@@ -265,7 +209,7 @@
     <span class="badge" id="dateBadge" style="display:none"></span>
     <span class="badge" id="syncBadge">同步中…</span>
     <button class="act" id="timerBtn">计时</button>
-    <button class="act" id="themeBtnTop">配色</button>
+    <button class="act" id="themeBtnTop">外观</button>
     <button class="act" id="refreshBtn">刷新</button>
   </header>
 
@@ -321,7 +265,7 @@
   </div>
 
   <script>window.__CONFIG__={supabase:{url:"https://ixdnjyekivwwiptrwqun.supabase.co/rest/v1/",anonKey:"sb_publishable_4T9jgJ1n3P8GLWl9jOJmZw_FJJHuxvz"}};</script>
-<script>window.__CONFIG__.semesterStart="2026-08-31";window.__CONFIG__.holidays=[{"date":"2026-10-01","name":"国庆","last_day_partial":0},{"date":"2026-10-02","name":"国庆","last_day_partial":0},{"date":"2026-10-03","name":"国庆","last_day_partial":0},{"date":"2026-10-04","name":"国庆","last_day_partial":0},{"date":"2026-10-05","name":"国庆","last_day_partial":0},{"date":"2026-10-06","name":"国庆","last_day_partial":0},{"date":"2026-10-07","name":"国庆","last_day_partial":0},{"date":"2026-11-07","name":"双休","last_day_partial":0},{"date":"2026-11-08","name":"双休","last_day_partial":0},{"date":"2026-11-14","name":"双休","last_day_partial":0},{"date":"2026-11-15","name":"双休","last_day_partial":0},{"date":"2026-11-21","name":"双休","last_day_partial":0},{"date":"2026-11-22","name":"双休","last_day_partial":0},{"date":"2026-11-28","name":"双休","last_day_partial":0},{"date":"2026-11-29","name":"双休","last_day_partial":0},{"date":"2026-12-05","name":"双休","last_day_partial":0},{"date":"2026-12-06","name":"双休","last_day_partial":0},{"date":"2026-12-12","name":"双休","last_day_partial":0},{"date":"2026-12-13","name":"双休","last_day_partial":0},{"date":"2026-12-19","name":"双休","last_day_partial":0},{"date":"2026-12-20","name":"双休","last_day_partial":0},{"date":"2026-12-26","name":"双休","last_day_partial":0},{"date":"2026-12-27","name":"双休","last_day_partial":0},{"date":"2027-01-02","name":"双休","last_day_partial":0},{"date":"2027-01-03","name":"双休","last_day_partial":0},{"date":"2027-01-09","name":"双休","last_day_partial":0},{"date":"2027-01-10","name":"双休","last_day_partial":0},{"date":"2027-01-16","name":"双休","last_day_partial":0},{"date":"2027-01-17","name":"双休","last_day_partial":0},{"date":"2027-01-23","name":"双休","last_day_partial":0},{"date":"2027-01-24","name":"双休","last_day_partial":0},{"date":"2027-01-30","name":"双休","last_day_partial":0},{"date":"2027-01-31","name":"双休","last_day_partial":0},{"date":"2027-02-06","name":"双休","last_day_partial":0},{"date":"2027-02-07","name":"双休","last_day_partial":0},{"date":"2027-02-13","name":"双休","last_day_partial":0},{"date":"2027-02-14","name":"双休","last_day_partial":0},{"date":"2027-02-20","name":"双休","last_day_partial":0},{"date":"2027-02-21","name":"双休","last_day_partial":0},{"date":"2027-02-27","name":"双休","last_day_partial":0},{"date":"2027-02-28","name":"双休","last_day_partial":0},{"date":"2027-03-06","name":"双休","last_day_partial":0},{"date":"2027-03-07","name":"双休","last_day_partial":0},{"date":"2027-03-13","name":"双休","last_day_partial":0},{"date":"2027-03-14","name":"双休","last_day_partial":0},{"date":"2027-03-20","name":"双休","last_day_partial":0},{"date":"2027-03-21","name":"双休","last_day_partial":0},{"date":"2027-03-27","name":"双休","last_day_partial":0},{"date":"2027-03-28","name":"双休","last_day_partial":0},{"date":"2027-04-03","name":"双休","last_day_partial":0},{"date":"2027-04-04","name":"双休","last_day_partial":0},{"date":"2027-04-10","name":"双休","last_day_partial":0},{"date":"2027-04-11","name":"双休","last_day_partial":0},{"date":"2027-04-17","name":"双休","last_day_partial":0},{"date":"2027-04-18","name":"双休","last_day_partial":0},{"date":"2027-04-24","name":"双休","last_day_partial":0},{"date":"2027-04-25","name":"双休","last_day_partial":0},{"date":"2027-05-01","name":"双休","last_day_partial":0},{"date":"2027-05-02","name":"双休","last_day_partial":0},{"date":"2027-05-08","name":"双休","last_day_partial":0},{"date":"2027-05-09","name":"双休","last_day_partial":0},{"date":"2027-05-15","name":"双休","last_day_partial":0},{"date":"2027-05-16","name":"双休","last_day_partial":0},{"date":"2027-05-22","name":"双休","last_day_partial":0},{"date":"2027-05-23","name":"双休","last_day_partial":0},{"date":"2027-05-29","name":"双休","last_day_partial":0},{"date":"2027-05-30","name":"双休","last_day_partial":0},{"date":"2027-06-05","name":"双休","last_day_partial":0},{"date":"2027-06-06","name":"双休","last_day_partial":0},{"date":"2027-06-12","name":"双休","last_day_partial":0},{"date":"2027-06-13","name":"双休","last_day_partial":0},{"date":"2027-06-19","name":"双休","last_day_partial":0},{"date":"2027-06-20","name":"双休","last_day_partial":0},{"date":"2027-06-26","name":"双休","last_day_partial":0},{"date":"2027-06-27","name":"双休","last_day_partial":0},{"date":"2027-07-03","name":"双休","last_day_partial":0},{"date":"2027-07-04","name":"双休","last_day_partial":0},{"date":"2027-07-10","name":"双休","last_day_partial":0},{"date":"2027-07-11","name":"双休","last_day_partial":0},{"date":"2027-07-17","name":"双休","last_day_partial":0},{"date":"2027-07-18","name":"双休","last_day_partial":0},{"date":"2027-07-24","name":"双休","last_day_partial":0},{"date":"2027-07-25","name":"双休","last_day_partial":0},{"date":"2027-07-31","name":"双休","last_day_partial":0},{"date":"2027-08-01","name":"双休","last_day_partial":0},{"date":"2027-08-07","name":"双休","last_day_partial":0},{"date":"2027-08-08","name":"双休","last_day_partial":0},{"date":"2027-08-14","name":"双休","last_day_partial":0},{"date":"2027-08-15","name":"双休","last_day_partial":0},{"date":"2027-08-21","name":"双休","last_day_partial":0},{"date":"2027-08-22","name":"双休","last_day_partial":0},{"date":"2027-08-28","name":"双休","last_day_partial":0},{"date":"2027-08-29","name":"双休","last_day_partial":0},{"date":"2027-09-04","name":"双休","last_day_partial":0},{"date":"2027-09-05","name":"双休","last_day_partial":0},{"date":"2027-09-11","name":"双休","last_day_partial":0},{"date":"2027-09-12","name":"双休","last_day_partial":0},{"date":"2027-09-18","name":"双休","last_day_partial":0},{"date":"2027-09-19","name":"双休","last_day_partial":0},{"date":"2027-09-25","name":"双休","last_day_partial":0},{"date":"2027-09-26","name":"双休","last_day_partial":0},{"date":"2027-10-02","name":"双休","last_day_partial":0},{"date":"2027-10-03","name":"双休","last_day_partial":0},{"date":"2027-10-09","name":"双休","last_day_partial":0},{"date":"2027-10-10","name":"双休","last_day_partial":0},{"date":"2027-10-16","name":"双休","last_day_partial":0},{"date":"2027-10-17","name":"双休","last_day_partial":0},{"date":"2027-10-23","name":"双休","last_day_partial":0},{"date":"2027-10-24","name":"双休","last_day_partial":0},{"date":"2027-10-30","name":"双休","last_day_partial":0},{"date":"2027-10-31","name":"双休","last_day_partial":0},{"date":"2027-11-06","name":"双休","last_day_partial":0},{"date":"2027-11-07","name":"双休","last_day_partial":0},{"date":"2027-11-13","name":"双休","last_day_partial":0},{"date":"2027-11-14","name":"双休","last_day_partial":0},{"date":"2027-11-20","name":"双休","last_day_partial":0},{"date":"2027-11-21","name":"双休","last_day_partial":0},{"date":"2027-11-27","name":"双休","last_day_partial":0},{"date":"2027-11-28","name":"双休","last_day_partial":0},{"date":"2027-12-04","name":"双休","last_day_partial":0},{"date":"2027-12-05","name":"双休","last_day_partial":0},{"date":"2027-12-11","name":"双休","last_day_partial":0},{"date":"2027-12-12","name":"双休","last_day_partial":0},{"date":"2027-12-18","name":"双休","last_day_partial":0},{"date":"2027-12-19","name":"双休","last_day_partial":0},{"date":"2027-12-25","name":"双休","last_day_partial":0},{"date":"2027-12-26","name":"双休","last_day_partial":0}];</script>
+<script>window.__CONFIG__.semesterStart="2026-08-31";window.__CONFIG__.holidays=[{"date":"2026-10-01","name":"国庆","last_day_partial":0},{"date":"2026-10-02","name":"国庆","last_day_partial":0},{"date":"2026-10-03","name":"国庆","last_day_partial":0},{"date":"2026-10-04","name":"国庆","last_day_partial":0},{"date":"2026-10-05","name":"国庆","last_day_partial":0},{"date":"2026-10-06","name":"国庆","last_day_partial":0},{"date":"2026-10-07","name":"国庆","last_day_partial":0},{"date":"2026-11-07","name":"双休","last_day_partial":0},{"date":"2026-11-08","name":"双休","last_day_partial":0},{"date":"2026-11-14","name":"双休","last_day_partial":0},{"date":"2026-11-15","name":"双休","last_day_partial":0},{"date":"2026-11-21","name":"双休","last_day_partial":0},{"date":"2026-11-22","name":"双休","last_day_partial":0},{"date":"2026-11-28","name":"双休","last_day_partial":0},{"date":"2026-11-29","name":"双休","last_day_partial":0},{"date":"2026-12-05","name":"双休","last_day_partial":0},{"date":"2026-12-06","name":"双休","last_day_partial":0},{"date":"2026-12-12","name":"双休","last_day_partial":0},{"date":"2026-12-13","name":"双休","last_day_partial":0},{"date":"2026-12-19","name":"双休","last_day_partial":0},{"date":"2026-12-20","name":"双休","last_day_partial":0},{"date":"2026-12-26","name":"双休","last_day_partial":0},{"date":"2026-12-27","name":"双休","last_day_partial":0},{"date":"2027-01-02","name":"双休","last_day_partial":0},{"date":"2027-01-03","name":"双休","last_day_partial":0},{"date":"2027-01-09","name":"双休","last_day_partial":0},{"date":"2027-01-10","name":"双休","last_day_partial":0},{"date":"2027-01-16","name":"双休","last_day_partial":0},{"date":"2027-01-17","name":"双休","last_day_partial":0},{"date":"2027-01-23","name":"双休","last_day_partial":0},{"date":"2027-01-24","name":"双休","last_day_partial":0},{"date":"2027-01-30","name":"双休","last_day_partial":0},{"date":"2027-01-31","name":"双休","last_day_partial":0},{"date":"2027-02-06","name":"双休","last_day_partial":0},{"date":"2027-02-07","name":"双休","last_day_partial":0},{"date":"2027-02-13","name":"双休","last_day_partial":0},{"date":"2027-02-14","name":"双休","last_day_partial":0},{"date":"2027-02-20","name":"双休","last_day_partial":0},{"date":"2027-02-21","name":"双休","last_day_partial":0},{"date":"2027-02-27","name":"双休","last_day_partial":0},{"date":"2027-02-28","name":"双休","last_day_partial":0},{"date":"2027-03-06","name":"双休","last_day_partial":0},{"date":"2027-03-07","name":"双休","last_day_partial":0},{"date":"2027-03-13","name":"双休","last_day_partial":0},{"date":"2027-03-14","name":"双休","last_day_partial":0},{"date":"2027-03-20","name":"双休","last_day_partial":0},{"date":"2027-03-21","name":"双休","last_day_partial":0},{"date":"2027-03-27","name":"双休","last_day_partial":0},{"date":"2027-03-28","name":"双休","last_day_partial":0},{"date":"2027-04-03","name":"双休","last_day_partial":0},{"date":"2027-04-04","name":"双休","last_day_partial":0},{"date":"2027-04-10","name":"双休","last_day_partial":0},{"date":"2027-04-11","name":"双休","last_day_partial":0},{"date":"2027-04-17","name":"双休","last_day_partial":0},{"date":"2027-04-18","name":"双休","last_day_partial":0},{"date":"2027-04-24","name":"双休","last_day_partial":0},{"date":"2027-04-25","name":"双休","last_day_partial":0},{"date":"2027-05-01","name":"双休","last_day_partial":0},{"date":"2027-05-02","name":"双休","last_day_partial":0},{"date":"2027-05-08","name":"双休","last_day_partial":0},{"date":"2027-05-09","name":"双休","last_day_partial":0},{"date":"2027-05-15","name":"双休","last_day_partial":0},{"date":"2027-05-16","name":"双休","last_day_partial":0},{"date":"2027-05-22","name":"双休","last_day_partial":0},{"date":"2027-05-23","name":"双休","last_day_partial":0},{"date":"2027-05-29","name":"双休","last_day_partial":0},{"date":"2027-05-30","name":"双休","last_day_partial":0},{"date":"2027-06-05","name":"双休","last_day_partial":0},{"date":"2027-06-06","name":"双休","last_day_partial":0},{"date":"2027-06-12","name":"双休","last_day_partial":0},{"date":"2027-06-13","name":"双休","last_day_partial":0},{"date":"2027-06-19","name":"双休","last_day_partial":0},{"date":"2027-06-20","name":"双休","last_day_partial":0},{"date":"2027-06-26","name":"双休","last_day_partial":0},{"date":"2027-06-27","name":"双休","last_day_partial":0},{"date":"2027-07-03","name":"双休","last_day_partial":0},{"date":"2027-07-04","name":"双休","last_day_partial":0},{"date":"2027-07-10","name":"双休","last_day_partial":0},{"date":"2027-07-11","name":"双休","last_day_partial":0},{"date":"2027-07-17","name":"双休","last_day_partial":0},{"date":"2027-07-18","name":"双休","last_day_partial":0},{"date":"2027-07-24","name":"双休","last_day_partial":0},{"date":"2027-07-25","name":"双休","last_day_partial":0},{"date":"2027-07-31","name":"双休","last_day_partial":0},{"date":"2027-08-01","name":"双休","last_day_partial":0},{"date":"2027-08-07","name":"双休","last_day_partial":0},{"date":"2027-08-08","name":"双休","last_day_partial":0},{"date":"2027-08-14","name":"双休","last_day_partial":0},{"date":"2027-08-15","name":"双休","last_day_partial":0},{"date":"2027-08-21","name":"双休","last_day_partial":0},{"date":"2027-08-22","name":"双休","last_day_partial":0},{"date":"2027-08-28","name":"双休","last_day_partial":0},{"date":"2027-08-29","name":"双休","last_day_partial":0},{"date":"2027-09-04","name":"双休","last_day_partial":0},{"date":"2027-09-05","name":"双休","last_day_partial":0},{"date":"2027-09-11","name":"双休","last_day_partial":0},{"date":"2027-09-12","name":"双休","last_day_partial":0},{"date":"2027-09-18","name":"双休","last_day_partial":0},{"date":"2027-09-19","name":"双休","last_day_partial":0},{"date":"2027-09-25","name":"双休","last_day_partial":0},{"date":"2027-09-26","name":"双休","last_day_partial":0},{"date":"2027-10-02","name":"双休","last_day_partial":0},{"date":"2027-10-03","name":"双休","last_day_partial":0},{"date":"2027-10-09","name":"双休","last_day_partial":0},{"date":"2027-10-10","name":"双休","last_day_partial":0},{"date":"2027-10-16","name":"双休","last_day_partial":0},{"date":"2027-10-17","name":"双休","last_day_partial":0},{"date":"2027-10-23","name":"双休","last_day_partial":0},{"date":"2027-10-24","name":"双休","last_day_partial":0},{"date":"2027-10-30","name":"双休","last_day_partial":0},{"date":"2027-10-31","name":"双休","last_day_partial":0},{"date":"2027-11-06","name":"双休","last_day_partial":0},{"date":"2027-11-07","name":"双休","last_day_partial":0},{"date":"2027-11-13","name":"双休","last_day_partial":0},{"date":"2027-11-14","name":"双休","last_day_partial":0},{"date":"2027-11-20","name":"双休","last_day_partial":0},{"date":"2027-11-21","name":"双休","last_day_partial":0},{"date":"2027-11-27","name":"双休","last_day_partial":0},{"date":"2027-11-28","name":"双休","last_day_partial":0},{"date":"2027-12-04","name":"双休","last_day_partial":0},{"date":"2027-12-05","name":"双休","last_day_partial":0},{"date":"2027-12-11","name":"双休","last_day_partial":0},{"date":"2027-12-12","name":"双休","last_day_partial":0},{"date":"2027-12-18","name":"双休","last_day_partial":0},{"date":"2027-12-19","name":"双休","last_day_partial":0},{"date":"2027-12-25","name":"双休","last_day_partial":0},{"date":"2027-12-26","name":"双休","last_day_partial":0},{"date":"2028-01-01","name":"双休","last_day_partial":0},{"date":"2028-01-02","name":"双休","last_day_partial":0},{"date":"2028-01-08","name":"双休","last_day_partial":0},{"date":"2028-01-09","name":"双休","last_day_partial":0}];</script>
 <script src="supabase.js"></script>
   <script src="logic.js"></script>
   <script src="phone-app.js"></script>
