@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>教师助手 · 课表</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    /* ===== 主题变量：与桌面端 8 套配色一致 ===== */
+    :root, [data-theme="midnight"] {
+      --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #e2e8f0; --dim: #94a3b8;
+      --accent: #38bdf8; --accent-strong: #2563eb; --seg: #334155; --seg-text: #7dd3fc;
+      --cell-has: rgba(37,99,235,0.45); --temp: #fb923c; --danger: #7f1d1d; --danger-text: #fecaca;
+      --holiday: #fdba74; --holiday-bg: rgba(251,146,60,0.22); --holiday-band: rgba(251,146,60,0.16);
+      --parity-odd-bg: rgba(56,225,198,0.20); --parity-odd-tx: #5eead4;
+      --parity-even-bg: rgba(168,130,255,0.20); --parity-even-tx: #c4b5fd;
+    }
+    [data-theme="forest"] { /* 森林绿 */
+      --bg: #0c1f17; --card: #113025; --border: #1d4a36; --text: #dff5e9; --dim: #8fc4a8;
+      --accent: #4fd1a5; --accent-strong: #1f9d74; --seg: #143428; --seg-text: #8fe6c4;
+      --cell-has: rgba(31,157,116,0.42); --temp: #ffc277; --danger: #4a1410; --danger-text: #ffc9bd;
+      --holiday: #ffd08a; --holiday-bg: rgba(255,170,90,0.20); --holiday-band: rgba(255,170,90,0.13);
+      --parity-odd-bg: rgba(56,225,198,0.20); --parity-odd-tx: #5eead4;
+      --parity-even-bg: rgba(168,130,255,0.20); --parity-even-tx: #c4b5fd;
+    }
+    [data-theme="paper"] { /* 纸感浅 */
+      --bg: #f5f3ee; --card: #ffffff; --border: #e3ddd2; --text: #2b2b28; --dim: #8a857a;
+      --accent: #2563eb; --accent-strong: #2563eb; --seg: #efe9dd; --seg-text: #9a6b2f;
+      --cell-has: rgba(37,99,235,0.16); --temp: #e8822e; --danger: #f3d6d2; --danger-text: #b4231c;
+      --holiday: #e8822e; --holiday-bg: rgba(232,130,46,0.14); --holiday-band: rgba(232,130,46,0.09);
+      --parity-odd-bg: rgba(13,148,136,0.16); --parity-odd-tx: #0f766e;
+      --parity-even-bg: rgba(124,58,237,0.16); --parity-even-tx: #6d28d9;
+    }
+    [data-theme="mint"] { /* 薄荷浅 */
+      --bg: #eef7f5; --card: #ffffff; --border: #d8eae6; --text: #1f332e; --dim: #6f8c84;
+      --accent: #1aa68f; --accent-strong: #128a76; --seg: #e0f1ec; --seg-text: #0f7a66;
+      --cell-has: rgba(26,166,143,0.16); --temp: #e8732e; --danger: #f3dcd6; --danger-text: #b4231c;
+      --holiday: #e8732e; --holiday-bg: rgba(232,115,46,0.14); --holiday-band: rgba(232,115,46,0.09);
+      --parity-odd-bg: rgba(13,148,136,0.16); --parity-odd-tx: #0f766e;
+      --parity-even-bg: rgba(124,58,237,0.16); --parity-even-tx: #6d28d9;
+    }
+    [data-theme="klein"] { /* 高级极简 · 克莱因蓝 */
+      --bg: #FFFFFF; --card: #ffffff; --border: rgba(17, 17, 17, 0.12); --text: #111111; --dim: #6B7280;
+      --accent: #002FA7; --accent-strong: #002FA7; --seg: #ffffff; --seg-text: #002FA7;
+      --cell-has: rgba(0, 47, 167, 0.14); --temp: #FF6B35; --danger: #C0392B; --danger-text: #FFFFFF;
+      --holiday: #FF6B35; --holiday-bg: rgba(255, 107, 53, 0.16); --holiday-band: rgba(255, 107, 53, 0.1);
+      --parity-odd-bg: rgba(0, 47, 167, 0.18); --parity-odd-tx: #002FA7;
+      --parity-even-bg: rgba(255, 107, 53, 0.18); --parity-even-tx: #FF6B35;
+    }
+    [data-theme="memphis"] { /* 艺术撞色 · 孟菲斯 */
+      --bg: #FFFFFF; --card: #ffffff; --border: rgba(26, 26, 26, 0.12); --text: #1A1A1A; --dim: #6B7280;
+      --accent: #4D96FF; --accent-strong: #4D96FF; --seg: #ffffff; --seg-text: #9B5DE5;
+      --cell-has: rgba(77, 150, 255, 0.14); --temp: #FF6B6B; --danger: #E03E3E; --danger-text: #FFFFFF;
+      --holiday: #FF6B6B; --holiday-bg: rgba(255, 107, 107, 0.16); --holiday-band: rgba(255, 107, 107, 0.1);
+      --parity-odd-bg: rgba(155, 93, 229, 0.18); --parity-odd-tx: #9B5DE5;
+      --parity-even-bg: rgba(77, 150, 255, 0.18); --parity-even-tx: #4D96FF;
+    }
+    [data-theme="nordic"] { /* 自然治愈 · 北欧清新 */
+      --bg: #FFFFFF; --card: #ffffff; --border: rgba(43, 51, 64, 0.12); --text: #2B3340; --dim: #7A8694;
+      --accent: #A8C0D8; --accent-strong: #A8C0D8; --seg: #ffffff; --seg-text: #9CAF88;
+      --cell-has: rgba(168, 192, 216, 0.14); --temp: #D4A373; --danger: #C0654B; --danger-text: #FFFFFF;
+      --holiday: #D4A373; --holiday-bg: rgba(212, 163, 115, 0.16); --holiday-band: rgba(212, 163, 115, 0.1);
+      --parity-odd-bg: rgba(156, 175, 136, 0.18); --parity-odd-tx: #9CAF88;
+      --parity-even-bg: rgba(168, 192, 216, 0.18); --parity-even-tx: #A8C0D8;
+    }
+    /* 白天·网易云红：白底 + 中国红 #C20C0C */
+    [data-theme="day"] {
+      --bg: #f5f5f7; --card: #ffffff; --border: rgba(194, 12, 12, 0.14); --text: #1a1a1a; --dim: #6b6b6b;
+      --accent: #C20C0C; --accent-strong: #C20C0C; --seg: #f7f7f8; --seg-text: #C20C0C;
+      --cell-has: rgba(194, 12, 12, 0.14); --temp: #E6781E; --danger: #D6453F; --danger-text: #ffffff;
+      --holiday: #C20C0C; --holiday-bg: rgba(194, 12, 12, 0.12); --holiday-band: rgba(194, 12, 12, 0.08);
+      --parity-odd-bg: rgba(194, 12, 12, 0.14); --parity-odd-tx: #C20C0C;
+      --parity-even-bg: rgba(230, 0, 38, 0.14); --parity-even-tx: #E60026;
+    }
+    /* 夜晚·网易云红：近黑底 #141414 + 亮红 #E60026 */
+    [data-theme="night"] {
+      --bg: #141414; --card: #1f1f1f; --border: rgba(255, 255, 255, 0.10); --text: #f5f5f5; --dim: #9a9a9a;
+      --accent: #E60026; --accent-strong: #E60026; --seg: #2a2a2a; --seg-text: #ff6b6f;
+      --cell-has: rgba(230, 0, 38, 0.18); --temp: #ff8a5b; --danger: #ff6b6b; --danger-text: #ffffff;
+      --holiday: #ff6b6b; --holiday-bg: rgba(230, 0, 38, 0.18); --holiday-band: rgba(230, 0, 38, 0.10);
+      --parity-odd-bg: rgba(230, 0, 38, 0.18); --parity-odd-tx: #ff6b6f;
+      --parity-even-bg: rgba(255, 77, 111, 0.18); --parity-even-tx: #ff4d6f;
+    }
+
+    body { margin: 0 auto; max-width: 640px; font-family: "Times New Roman", "SimSun", "Songti SC", serif;
+      background: var(--bg); color: var(--text); padding: 14px 12px 24px; transition: background .2s, color .2s; }
+    header { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    header h1 { font-size: 19px; margin: 0; flex: 1; min-width: 90px; letter-spacing: .5px; }
+    .badge { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--seg); color: var(--accent); border: 1px solid var(--border); }
+    button.act { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 999px;
+      padding: 8px 14px; font-size: 13px; font-family: inherit; cursor: pointer; transition: filter .15s; }
+    button.act:active { filter: brightness(.85); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px 14px; margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+    .card h2 { font-size: 15px; margin: 0 0 10px; color: var(--text); font-weight: 700; }
+    .today-now { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; letter-spacing: 1px; }
+    .today-sub { color: var(--text); font-size: 13px; margin-top: 8px; background: var(--seg);
+      border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; display: inline-block; max-width: 100%; }
+    /* 当前正在上的那节课：左侧 accent 竖条 + 10% 混色底，一眼找到"现在" */
+    ul.list li.now { background: color-mix(in srgb, var(--accent) 10%, var(--seg));
+      box-shadow: inset 3px 0 0 var(--accent); }
+    ul.list li.now .num { color: var(--accent-strong); }
+    /* 周课表「关注日」高亮：今天 / 放学后的明天（与桌面端、安卓端同一口径），琥珀黄醒目 */
+    .wk-table th.focus-col { color: #b45309; background: color-mix(in srgb, #f6b93b 32%, var(--card)); }
+    .wk-cell.focus-col { background: color-mix(in srgb, #f6b93b 30%, transparent);
+      box-shadow: inset 0 3px 0 color-mix(in srgb, #f6b93b 60%, transparent); }
+    .wk-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--card); }
+    .wk-table { border-collapse: collapse; width: 100%; font-size: 11px; }
+    .wk-table th { position: sticky; top: 0; background: var(--card); padding: 4px 2px; font-size: 11px; color: var(--text); }
+    .wk-table th span { display: block; font-size: 9px; color: var(--dim); font-weight: 400; }
+    .wk-table th.today { color: var(--accent); }
+    .wk-table td, .wk-table th { border: 1px solid var(--border); }
+    /* 左侧三列：段（竖排合并格）→ 节次 → 时间，均吸附在横向滚动区左缘 */
+    .wk-seg-h { position: sticky; left: 0; z-index: 4; width: 18px; min-width: 18px; background: var(--card); padding: 0; }
+    .wk-segcell { position: sticky; left: 0; z-index: 2; background: var(--seg); text-align: center; vertical-align: middle;
+      width: 18px; min-width: 18px; padding: 0; }
+    .wk-segname { writing-mode: vertical-rl; text-orientation: upright; display: inline-block;
+      font-size: 10px; font-weight: 700; letter-spacing: 1px; color: var(--seg-text); padding: 4px 0; line-height: 1.1; }
+    .wk-pnum-h { position: sticky; left: 18px; z-index: 3; text-align: left; }
+    .wk-pnum { position: sticky; left: 18px; background: var(--card); text-align: left; min-width: 42px; padding: 3px 3px; z-index: 2; }
+    .wk-pnum b { display: block; color: var(--text); font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .wk-time-h { position: sticky; left: 60px; z-index: 3; text-align: left; }
+    .wk-time { position: sticky; left: 60px; background: var(--card); text-align: left; min-width: 64px; padding: 3px 3px;
+      color: var(--dim); font-size: 9px; font-variant-numeric: tabular-nums; z-index: 2; white-space: nowrap; }
+    /* 段与段之间：稍粗分割线，上/午/下午/晚上一眼分开（与安卓端一致） */
+    tr.seg-start > td { border-top: 2px solid var(--accent); }
+    .wk-cell { min-width: 56px; height: 40px; text-align: center; padding: 2px; }
+    .wk-cell.has { background: var(--cell-has); }
+    /* 节假日：整列明显（色带 + 放假标注 + 表头名），不只是改一个日期颜色 */
+    .wk-table th.holiday-col { background: var(--holiday-bg); color: var(--holiday); }
+    .wk-table th.holiday-col .h-tag { display: block; font-size: 9px; font-weight: 700; margin-top: 1px; }
+    .wk-cell.holiday-col { background: var(--holiday-bg); box-shadow: inset 3px 0 0 var(--holiday); }
+    .wk-cell.holiday-cell { background: var(--holiday-bg); }
+    .wk-cell .c-holiday { color: var(--holiday); font-weight: 700; font-size: 11px; line-height: 1.3; }
+    .wk-cell .c-holiday small { display: block; font-size: 9px; color: var(--dim); font-weight: 400; }
+    /* 考试日：exam 型重要日期区间覆盖，红底「考试」块 */
+    .wk-table th.exam-col { background: var(--danger); color: var(--danger-text); }
+    .wk-table th.exam-col .exam-tag { display: block; font-size: 9px; font-weight: 700; margin-top: 1px; }
+    .wk-cell.exam-cell { background: var(--danger); box-shadow: inset 3px 0 0 var(--danger-text); }
+    .wk-cell.exam-cell .c-exam { color: var(--danger-text); font-weight: 700; font-size: 11px; line-height: 1.3; }
+    .wk-cell.exam-cell .c-exam small { display: block; font-size: 9px; opacity: .85; font-weight: 400; }
+    ul.list li.li-exam { background: var(--danger); border-color: var(--danger); }
+    ul.list li.li-exam .li-main { color: var(--danger-text); }
+    ul.list li.li-exam .li-sub { color: var(--danger-text); opacity: .8; }
+    .c-cls { font-size: 12px; font-weight: 600; line-height: 1.2; color: var(--text); }
+    .c-subj { font-size: 9px; color: var(--dim); }
+    .c-temp { display: inline-block; font-size: 8px; background: var(--temp); color: #fff; padding: 0 3px; border-radius: 3px; }
+    .c-off { font-size: 10px; color: var(--dim); }
+    /* 当日计划（临时作息）：覆盖多节的大格，与桌面端周课表同一视觉 */
+    .wk-cell.wk-plan { background: color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: inset 3px 0 0 var(--temp); vertical-align: middle; }
+    .c-plan-m { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.3; }
+    .c-plan-m b { font-size: 11px; font-weight: 700; color: var(--text); }
+    .c-plan-m small { font-size: 9px; color: var(--dim); }
+    .c-plan-m i { font-size: 9px; font-style: normal; color: var(--temp); }
+    /* 单双周角标：单周青色、双周紫色，和「临时」的橙色区分 */
+    .p-parity { display: inline-block; font-size: 9px; font-weight: 700; line-height: 1.4; padding: 0 3px; border-radius: 3px; margin-left: 3px; vertical-align: 1px; }
+    .p-parity.odd { background: var(--parity-odd-bg); color: var(--parity-odd-tx); box-shadow: inset 0 0 0 1px var(--parity-odd-tx); }
+    .p-parity.even { background: var(--parity-even-bg); color: var(--parity-even-tx); box-shadow: inset 0 0 0 1px var(--parity-even-tx); }
+    .wk-toolbar { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    .wk-range { font-size: 12px; color: var(--dim); font-weight: 400; margin-left: 6px; }
+    /* 重要日期倒计时：独立两行居中 */
+    .imp-block { text-align: center; margin: 10px 0 4px; }
+    .imp-block #impL1 { font-size: 15px; color: var(--dim); }
+    .imp-block #impL2 { font-size: 34px; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+    .day-pager { display: flex; gap: 6px; margin-bottom: 6px; }
+    .day-pager .act { flex: 1; }
+    .li-empty { color: var(--dim); font-size: 13px; justify-content: center; padding: 10px 0; }
+    .li-holiday { color: var(--holiday); font-weight: 600; }
+    .tag { font-size: 11px; color: var(--accent); font-weight: 400; }
+    .badge.err { background: var(--danger); color: var(--danger-text); }
+    ul.list { list-style: none; margin: 8px 0 0; padding: 0; }
+    /* 列表行做成小卡片（对齐安卓 App 的列表观感） */
+    ul.list li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 6px;
+      background: var(--seg); border: 1px solid var(--border); border-radius: 12px; font-size: 14px; }
+    ul.list li.li-empty { background: transparent; border: none; }
+    ul.list li.li-holiday { background: var(--holiday-band); border-color: var(--holiday-band); }
+    .li-main { flex: 1; font-weight: 600; }
+    .li-sub { color: var(--dim); font-size: 12px; font-weight: 400; }
+    .num { color: var(--accent); font-size: 13px; font-weight: 700; width: 40px; flex: none; font-variant-numeric: tabular-nums; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: flex-start; justify-content: center; padding: 24px 12px; overflow-y: auto; z-index: 50; }
+    .modal.show { display: flex; }
+    .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; width: 100%; max-width: 420px; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+    .modal-box h3 { margin: 0 0 12px; font-size: 16px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--dim); margin-bottom: 4px; }
+    .field input, .field select { width: 100%; padding: 9px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 15px; font-family: inherit; }
+    /* 原生下拉弹层深色主题下选项文字会看不见 —— 强制浅底深字 */
+    select option, select optgroup { background: #ffffff; color: #1a1a1a; }
+    .row { display: flex; gap: 8px; }
+    .row .field { flex: 1; }
+    .hint { color: var(--dim); font-size: 12px; line-height: 1.5; }
+    /* 配色选择器 */
+    .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 6px 0 10px; }
+    .theme-chip { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); cursor: pointer; }
+    .theme-chip.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56,189,248,.30); }
+    .theme-chip .sw { width: 22px; height: 22px; border-radius: 6px; flex: none; border: 1px solid rgba(127,127,127,.3); }
+    .theme-chip .nm { font-size: 13px; color: var(--text); }
+    /* 分组标题 + 自动昼夜开关 */
+    .sub-title { font-size: 12px; font-weight: 700; color: var(--dim); margin: 12px 0 6px; }
+    .toggle { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 14px; color: var(--text); }
+    .switch { width: 44px; height: 26px; border-radius: 999px; background: var(--border); position: relative; cursor: pointer; transition: background .2s; flex: none; }
+    .switch.on { background: var(--accent); }
+    .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; }
+    .switch.on::after { left: 21px; }
+    /* ===== 课堂计时器（全屏投影） ===== */
+    #timerOverlay { position: fixed; inset: 0; background: var(--bg); display: none; flex-direction: column;
+      align-items: center; justify-content: center; gap: 18px; z-index: 100; padding: 24px; }
+    #timerOverlay.show { display: flex; }
+    .t-label { font-size: clamp(16px, 3vw, 26px); color: var(--dim); letter-spacing: 4px; }
+    .t-clock { font-size: clamp(72px, 26vw, 300px); font-weight: 700; line-height: 1; color: var(--accent);
+      font-variant-numeric: tabular-nums; letter-spacing: 2px; transition: color .3s; }
+    .t-clock.warn { color: var(--temp); animation: tPulse 1s infinite; }
+    .t-clock.over { color: var(--danger-text); animation: tPulse .6s infinite; }
+    .t-clock.done { color: var(--accent-strong); }
+    @keyframes tPulse { 50% { opacity: .55; } }
+    .t-bar { width: min(80vw, 560px); height: 10px; border-radius: 999px; background: var(--seg); overflow: hidden; border: 1px solid var(--border); }
+    #tBarFill { height: 100%; width: 100%; background: var(--accent); border-radius: 999px; transition: width .2s linear; }
+    .t-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .t-btns .act { font-size: 16px; padding: 10px 20px; }
+    .t-presets { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .t-presets .act.on { border-color: var(--accent); color: var(--accent); }
+    .t-custom { display: flex; align-items: center; gap: 6px; color: var(--dim); font-size: 13px; flex-wrap: wrap; justify-content: center; }
+    .t-custom input { width: 64px; padding: 8px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 15px; text-align: center; font-family: inherit; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>我的课表 <span class="tag" id="modeTag"></span></h1>
+    <span class="badge" id="dateBadge" style="display:none"></span>
+    <span class="badge" id="syncBadge">同步中…</span>
+    <button class="act" id="timerBtn">计时</button>
+    <button class="act" id="themeBtnTop">配色</button>
+    <button class="act" id="refreshBtn">刷新</button>
+  </header>
+
+  <section class="card">
+    <h2 id="dayTitle">今日</h2>
+    <div class="day-pager">
+      <button class="act" id="dpPrev">← 前一天</button>
+      <button class="act" id="dpToday">回到今天</button>
+      <button class="act" id="dpNext">后一天 →</button>
+    </div>
+    <div class="wk-range" id="dpLabel"></div>
+    <div class="imp-block" id="impBlock" style="display:none"><div id="impL1"></div><div id="impL2"></div></div>
+    <div class="today-now" id="dayNow" style="display:none">--:--:--</div>
+    <div class="today-sub" id="daySub">加载中…</div>
+    <ul class="list" id="dayList"></ul>
+  </section>
+
+  <section class="card">
+    <h2>本周<span class="wk-range" id="weekRange"></span></h2>
+    <div class="wk-toolbar">
+      <button class="act" id="wkPrev">← 上周</button>
+      <button class="act" id="wkNext">下周 →</button>
+      <button class="act" id="wkToday">回到本周</button>
+    </div>
+    <div class="wk-grid" id="weekGrid"></div>
+  </section>
+
+  <div class="modal" id="modal">
+    <div class="modal-box">
+      <h3 id="mTitle">标题</h3>
+      <div id="mBody"></div>
+      <button class="act" id="mClose" style="margin-top:12px;width:100%;">关闭</button>
+    </div>
+  </div>
+
+  <!-- 课堂计时器：全屏大字，投影给学生看 -->
+  <div id="timerOverlay">
+    <div class="t-label" id="tLabel">课堂计时</div>
+    <div class="t-clock" id="tClock">05:00</div>
+    <div class="t-bar"><div id="tBarFill"></div></div>
+    <div class="t-btns">
+      <button class="act" id="tStart">开始</button>
+      <button class="act" id="tReset">重置</button>
+      <button class="act" id="tFull">全屏</button>
+      <button class="act" id="tClose">关闭</button>
+    </div>
+    <div class="t-presets" id="tPresets"></div>
+    <div class="t-custom">
+      <input id="tMin" type="number" min="0" max="180" inputmode="numeric" placeholder="分"> 分
+      <input id="tSec" type="number" min="0" max="59" inputmode="numeric" placeholder="秒"> 秒
+      <button class="act" id="tSet">设定</button>
+    </div>
+  </div>
+
+  <script>window.__CONFIG__={supabase:{url:"https://ixdnjyekivwwiptrwqun.supabase.co/rest/v1/",anonKey:"sb_publishable_4T9jgJ1n3P8GLWl9jOJmZw_FJJHuxvz"}};</script>
+<script>window.__CONFIG__.semesterStart="2026-08-31";window.__CONFIG__.holidays=[{"date":"2026-10-01","name":"国庆","last_day_partial":0},{"date":"2026-10-02","name":"国庆","last_day_partial":0},{"date":"2026-10-03","name":"国庆","last_day_partial":0},{"date":"2026-10-04","name":"国庆","last_day_partial":0},{"date":"2026-10-05","name":"国庆","last_day_partial":0},{"date":"2026-10-06","name":"国庆","last_day_partial":0},{"date":"2026-10-07","name":"国庆","last_day_partial":0},{"date":"2026-11-07","name":"双休","last_day_partial":0},{"date":"2026-11-08","name":"双休","last_day_partial":0},{"date":"2026-11-14","name":"双休","last_day_partial":0},{"date":"2026-11-15","name":"双休","last_day_partial":0},{"date":"2026-11-21","name":"双休","last_day_partial":0},{"date":"2026-11-22","name":"双休","last_day_partial":0},{"date":"2026-11-28","name":"双休","last_day_partial":0},{"date":"2026-11-29","name":"双休","last_day_partial":0},{"date":"2026-12-05","name":"双休","last_day_partial":0},{"date":"2026-12-06","name":"双休","last_day_partial":0},{"date":"2026-12-12","name":"双休","last_day_partial":0},{"date":"2026-12-13","name":"双休","last_day_partial":0},{"date":"2026-12-19","name":"双休","last_day_partial":0},{"date":"2026-12-20","name":"双休","last_day_partial":0},{"date":"2026-12-26","name":"双休","last_day_partial":0},{"date":"2026-12-27","name":"双休","last_day_partial":0},{"date":"2027-01-02","name":"双休","last_day_partial":0},{"date":"2027-01-03","name":"双休","last_day_partial":0},{"date":"2027-01-09","name":"双休","last_day_partial":0},{"date":"2027-01-10","name":"双休","last_day_partial":0},{"date":"2027-01-16","name":"双休","last_day_partial":0},{"date":"2027-01-17","name":"双休","last_day_partial":0},{"date":"2027-01-23","name":"双休","last_day_partial":0},{"date":"2027-01-24","name":"双休","last_day_partial":0},{"date":"2027-01-30","name":"双休","last_day_partial":0},{"date":"2027-01-31","name":"双休","last_day_partial":0},{"date":"2027-02-06","name":"双休","last_day_partial":0},{"date":"2027-02-07","name":"双休","last_day_partial":0},{"date":"2027-02-13","name":"双休","last_day_partial":0},{"date":"2027-02-14","name":"双休","last_day_partial":0},{"date":"2027-02-20","name":"双休","last_day_partial":0},{"date":"2027-02-21","name":"双休","last_day_partial":0},{"date":"2027-02-27","name":"双休","last_day_partial":0},{"date":"2027-02-28","name":"双休","last_day_partial":0},{"date":"2027-03-06","name":"双休","last_day_partial":0},{"date":"2027-03-07","name":"双休","last_day_partial":0},{"date":"2027-03-13","name":"双休","last_day_partial":0},{"date":"2027-03-14","name":"双休","last_day_partial":0},{"date":"2027-03-20","name":"双休","last_day_partial":0},{"date":"2027-03-21","name":"双休","last_day_partial":0},{"date":"2027-03-27","name":"双休","last_day_partial":0},{"date":"2027-03-28","name":"双休","last_day_partial":0},{"date":"2027-04-03","name":"双休","last_day_partial":0},{"date":"2027-04-04","name":"双休","last_day_partial":0},{"date":"2027-04-10","name":"双休","last_day_partial":0},{"date":"2027-04-11","name":"双休","last_day_partial":0},{"date":"2027-04-17","name":"双休","last_day_partial":0},{"date":"2027-04-18","name":"双休","last_day_partial":0},{"date":"2027-04-24","name":"双休","last_day_partial":0},{"date":"2027-04-25","name":"双休","last_day_partial":0},{"date":"2027-05-01","name":"双休","last_day_partial":0},{"date":"2027-05-02","name":"双休","last_day_partial":0},{"date":"2027-05-08","name":"双休","last_day_partial":0},{"date":"2027-05-09","name":"双休","last_day_partial":0},{"date":"2027-05-15","name":"双休","last_day_partial":0},{"date":"2027-05-16","name":"双休","last_day_partial":0},{"date":"2027-05-22","name":"双休","last_day_partial":0},{"date":"2027-05-23","name":"双休","last_day_partial":0},{"date":"2027-05-29","name":"双休","last_day_partial":0},{"date":"2027-05-30","name":"双休","last_day_partial":0},{"date":"2027-06-05","name":"双休","last_day_partial":0},{"date":"2027-06-06","name":"双休","last_day_partial":0},{"date":"2027-06-12","name":"双休","last_day_partial":0},{"date":"2027-06-13","name":"双休","last_day_partial":0},{"date":"2027-06-19","name":"双休","last_day_partial":0},{"date":"2027-06-20","name":"双休","last_day_partial":0},{"date":"2027-06-26","name":"双休","last_day_partial":0},{"date":"2027-06-27","name":"双休","last_day_partial":0},{"date":"2027-07-03","name":"双休","last_day_partial":0},{"date":"2027-07-04","name":"双休","last_day_partial":0},{"date":"2027-07-10","name":"双休","last_day_partial":0},{"date":"2027-07-11","name":"双休","last_day_partial":0},{"date":"2027-07-17","name":"双休","last_day_partial":0},{"date":"2027-07-18","name":"双休","last_day_partial":0},{"date":"2027-07-24","name":"双休","last_day_partial":0},{"date":"2027-07-25","name":"双休","last_day_partial":0},{"date":"2027-07-31","name":"双休","last_day_partial":0},{"date":"2027-08-01","name":"双休","last_day_partial":0},{"date":"2027-08-07","name":"双休","last_day_partial":0},{"date":"2027-08-08","name":"双休","last_day_partial":0},{"date":"2027-08-14","name":"双休","last_day_partial":0},{"date":"2027-08-15","name":"双休","last_day_partial":0},{"date":"2027-08-21","name":"双休","last_day_partial":0},{"date":"2027-08-22","name":"双休","last_day_partial":0},{"date":"2027-08-28","name":"双休","last_day_partial":0},{"date":"2027-08-29","name":"双休","last_day_partial":0},{"date":"2027-09-04","name":"双休","last_day_partial":0},{"date":"2027-09-05","name":"双休","last_day_partial":0},{"date":"2027-09-11","name":"双休","last_day_partial":0},{"date":"2027-09-12","name":"双休","last_day_partial":0},{"date":"2027-09-18","name":"双休","last_day_partial":0},{"date":"2027-09-19","name":"双休","last_day_partial":0},{"date":"2027-09-25","name":"双休","last_day_partial":0},{"date":"2027-09-26","name":"双休","last_day_partial":0},{"date":"2027-10-02","name":"双休","last_day_partial":0},{"date":"2027-10-03","name":"双休","last_day_partial":0},{"date":"2027-10-09","name":"双休","last_day_partial":0},{"date":"2027-10-10","name":"双休","last_day_partial":0},{"date":"2027-10-16","name":"双休","last_day_partial":0},{"date":"2027-10-17","name":"双休","last_day_partial":0},{"date":"2027-10-23","name":"双休","last_day_partial":0},{"date":"2027-10-24","name":"双休","last_day_partial":0},{"date":"2027-10-30","name":"双休","last_day_partial":0},{"date":"2027-10-31","name":"双休","last_day_partial":0},{"date":"2027-11-06","name":"双休","last_day_partial":0},{"date":"2027-11-07","name":"双休","last_day_partial":0},{"date":"2027-11-13","name":"双休","last_day_partial":0},{"date":"2027-11-14","name":"双休","last_day_partial":0},{"date":"2027-11-20","name":"双休","last_day_partial":0},{"date":"2027-11-21","name":"双休","last_day_partial":0},{"date":"2027-11-27","name":"双休","last_day_partial":0},{"date":"2027-11-28","name":"双休","last_day_partial":0},{"date":"2027-12-04","name":"双休","last_day_partial":0},{"date":"2027-12-05","name":"双休","last_day_partial":0},{"date":"2027-12-11","name":"双休","last_day_partial":0},{"date":"2027-12-12","name":"双休","last_day_partial":0},{"date":"2027-12-18","name":"双休","last_day_partial":0},{"date":"2027-12-19","name":"双休","last_day_partial":0},{"date":"2027-12-25","name":"双休","last_day_partial":0},{"date":"2027-12-26","name":"双休","last_day_partial":0}];</script>
+<script src="supabase.js"></script>
+  <script src="logic.js"></script>
+  <script src="phone-app.js"></script>
+</body>
+</html>
