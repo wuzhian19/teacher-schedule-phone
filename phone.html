@@ -239,9 +239,27 @@
     .t-custom { display: flex; align-items: center; gap: 6px; color: var(--dim); font-size: 13px; flex-wrap: wrap; justify-content: center; }
     .t-custom input { width: 64px; padding: 8px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--card); color: var(--text); font-size: 15px; text-align: center; font-family: inherit; }
+
+    /* ===== PWA 安装引导条 ===== */
+    .install-bar { display: flex; align-items: center; gap: 8px; margin: 0 0 12px;
+      padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+    .install-bar .ib-txt { flex: 1; font-size: 13px; color: var(--text); line-height: 1.4; }
+    .install-bar .ib-btn { background: var(--accent); color: #fff; border: 0; border-radius: 999px;
+      padding: 7px 16px; font-size: 13px; font-family: inherit; cursor: pointer; flex: none; }
+    .install-bar .ib-btn:active { filter: brightness(.88); }
+    .install-bar .ib-x { background: transparent; border: 0; color: var(--dim); font-size: 15px;
+      cursor: pointer; padding: 4px 6px; flex: none; line-height: 1; }
   </style>
 </head>
 <body>
+  <!-- PWA 安装引导条：只在「还没装到主屏幕」且浏览器支持时出现，装好后自动消失 -->
+  <div id="installBar" class="install-bar" hidden>
+    <span class="ib-txt">把课表加到手机主屏幕，点开就能看</span>
+    <button class="ib-btn" id="ibInstall">添加</button>
+    <button class="ib-x" id="ibClose" title="以后再说">✕</button>
+  </div>
+
   <header>
     <h1>我的课表 <span class="tag" id="modeTag"></span></h1>
     <span class="badge" id="dateBadge" style="display:none"></span>
@@ -322,6 +340,70 @@
           .catch(function (e) { console.warn('[PWA] SW 注册失败：', e.message); });
       });
     }
+  </script>
+
+  <!-- ===== PWA 安装引导 =====
+       两种触发方式：
+       1) Chrome/Edge 安卓：监听 beforeinstallprompt，拿到事件后显示自定义「添加」按钮
+       2) iOS Safari：不支持 beforeinstallprompt，改为显示操作说明（分享 → 添加到主屏幕）
+       已安装过（display-mode: standalone）或用户点过关闭，就不再打扰。 -->
+  <script>
+  (function () {
+    var bar = document.getElementById('installBar');
+    var btn = document.getElementById('ibInstall');
+    var closeBtn = document.getElementById('ibClose');
+    if (!bar) return;
+
+    // 已经装到主屏幕（独立窗口模式）→ 不显示
+    var standalone = window.matchMedia('(display-mode: standalone)').matches ||
+                     window.navigator.standalone === true;
+    if (standalone) return;
+
+    // 用户点过「以后再说」→ 30 天内不再显示
+    try {
+      var closedAt = Number(localStorage.getItem('ts-install-closed') || 0);
+      if (closedAt && Date.now() - closedAt < 30 * 86400000) return;
+    } catch (e) { /* 隐私模式读不到 localStorage，照常显示 */ }
+
+    var deferredPrompt = null;
+    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+    // Chrome/Edge 安卓：捕获安装事件
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      bar.hidden = false;
+    });
+
+    // iOS：没有安装事件，直接给操作说明
+    if (isIOS) {
+      bar.hidden = false;
+      btn.textContent = '怎么做';
+    }
+
+    btn.addEventListener('click', function () {
+      if (deferredPrompt) {
+        // 安卓：调起系统安装弹窗
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function (choice) {
+          if (choice.outcome === 'accepted') bar.hidden = true;
+          deferredPrompt = null;
+        });
+      } else if (isIOS) {
+        // iOS：只能手把手教
+        alert('添加到主屏幕：\n\n' +
+              '1. 点底部「分享」按钮（方框带向上箭头）\n' +
+              '2. 往下滑，找到「添加到主屏幕」\n' +
+              '3. 点右上角「添加」\n\n' +
+              '以后从主屏幕点开，就是全屏的课表，不用再输网址。');
+      }
+    });
+
+    closeBtn.addEventListener('click', function () {
+      bar.hidden = true;
+      try { localStorage.setItem('ts-install-closed', String(Date.now())); } catch (e) {}
+    });
+  })();
   </script>
 </body>
 </html>
