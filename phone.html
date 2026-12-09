@@ -4,6 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>教师助手 · 课表</title>
+
+  <!-- ===== PWA：可加到手机主屏幕、离线可看 ===== -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <!-- 安卓/Chrome 主题色：状态栏跟着变 -->
+  <meta name="theme-color" content="#0f172a" />
+  <!-- iOS：加到主屏幕后全屏显示、标题、图标 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="课表" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
@@ -293,5 +307,21 @@
 <script src="supabase.js"></script>
   <script src="logic.js"></script>
   <script src="phone-app.js"></script>
+
+  <!-- ===== Service Worker 注册（PWA 离线能力） =====
+       只有走 https 或 localhost 时才注册：浏览器规范要求 Service Worker
+       必须在安全上下文里，局域网 http://192.168.x.x 属于非安全上下文，
+       注册会静默失败（不影响页面正常使用，只是没有离线能力）。
+       所以这里先判断，避免控制台刷一堆错误。 -->
+  <script>
+    if ('serviceWorker' in navigator &&
+        (location.protocol === 'https:' || location.hostname === 'localhost' ||
+         location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js', { scope: './' })
+          .catch(function (e) { console.warn('[PWA] SW 注册失败：', e.message); });
+      });
+    }
+  </script>
 </body>
 </html>
