@@ -633,6 +633,8 @@
         lastFailed = false;
       }
       renderDay(); renderWeek();
+      // 教学进度卡：跟着主刷新一起走（失败静默，不影响课表显示）
+      loadTeach().then(renderTeach);
       const tag = state.mode === 'lan' ? '直连电脑 ✅' : '云端同步 ✅';
       $('syncBadge').textContent = tag;
       $('syncBadge').className = 'badge';
@@ -792,6 +794,115 @@
     timerSet((m * 60 + s) * 1000);
     $('tPresets').querySelectorAll('button').forEach((x) => x.classList.remove('on'));
   };
+
+  /* ---------- 教学进度卡（智能教学系统 2026-12-17）----------
+     局域网：直接读 /api/teach/widget（实时）+ 快速确认写记录（POST）。
+     云端：读桌面发布的只读快照 teacher-phone/teach_snapshot.json，
+           快照里没有的（比如快速记录）在公网通道下不提供，避免写丢。 */
+  let teachData = null;
+
+  async function loadTeach() {
+    const note = $('teachSyncNote');
+    try {
+      if (state.mode === 'lan') {
+        teachData = await jfetch('/api/teach/widget');
+        if (note) note.textContent = '';
+      } else {
+        const root = (CONFIG.supabase.url || '').replace(/\/rest\/v1\/?$/, '');
+        if (!root) throw new Error('no cloud');
+        const r = await fetch(root + '/storage/v1/object/public/teacher-phone/teach_snapshot.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        teachData = await r.json();
+        if (note) note.textContent = ' · 云端快照';
+      }
+    } catch (e) {
+      teachData = null;
+      if (note) note.textContent = ' · 暂不可用';
+    }
+  }
+
+  function renderTeach() {
+    const box = $('teachContent');
+    if (!box) return;
+    if (!teachData || !Array.isArray(teachData.classes) || !teachData.classes.length) {
+      box.innerHTML = '<div class="today-sub">教学数据还没同步，稍后再看</div>';
+      return;
+    }
+    const now = new Date();
+    const todayISO = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const toMs = (d, t) => {
+      const m = String(t || '').match(/^(\d{1,2}):(\d{2})/); if (!m) return 0;
+      const [y, mo, da] = String(d).split('-').map(Number);
+      return new Date(y, mo - 1, da, +m[1], +m[2]).getTime();
+    };
+    let html = '';
+    for (const c of teachData.classes) {
+      const s = c.state || {};
+      const sug = c.suggestion || [];
+      let lines = sug.slice(0, 3).map((i) => `<div class="sug"><b>${i.priority ? 'P' + i.priority : ''}</b> ${escapeHtml(i.text || i.title || '')}</div>`).join('');
+      if (s.unfinished) lines += `<div class="line warn">上节课遗留：${escapeHtml(s.unfinished)}</div>`;
+      if (s.todo_problems) lines += `<div class="line dim">待讲习题 ${s.todo_problems} 题</div>`;
+      if (s.pending_review) lines += `<div class="line dim">待评讲作业 ${s.pending_review} 份</div>`;
+      const nc = c.next_class;
+      html += `<div class="tcls">
+        <h3><span class="cls-dot" style="background:${escapeHtml(c.color || '#4D96FF')}"></span>${escapeHtml(c.class_name || '')}
+          ${s.last_lesson ? `<span style="font-weight:400;color:var(--dim);font-size:11px">${escapeHtml(s.last_lesson.code || '')} ${escapeHtml(s.last_lesson.title || '')}</span>` : ''}
+        </h3>
+        ${nc ? `<div class="line dim">下一节：${escapeHtml(String(nc.date))} ${escapeHtml(nc.name || ('第' + nc.period + '节'))} ${escapeHtml(nc.start_time || '')}-${escapeHtml(nc.end_time || '')}</div>` : '<div class="line dim">近期没有排课</div>'}
+        ${lines}
+        ${state.mode === 'lan' ? teachQuickHtml(c, todayISO, now.getTime()) : ''}
+      </div>`;
+    }
+    box.innerHTML = html || '<div class="today-sub">暂无教学数据</div>';
+    box.querySelectorAll('[data-tq]').forEach((b) => {
+      b.onclick = async () => {
+        const [act, cid, date, period] = b.dataset.tq.split('|');
+        b.disabled = true;
+        b.textContent = '记录中…';
+        await phoneQuickRecord(act, Number(cid), date, Number(period));
+      };
+    });
+  }
+
+  function teachQuickHtml(c, todayISO, now) {
+    // 只有局域网能写。找今天已下课、还没记录的非晚自习课，给快捷确认按钮。
+    const lessons = (c.today_lessons || []).filter((l) => l.date === todayISO && !l.evening && !l.cancelled);
+    const recs = new Set((c.today_records || []).map((r) => String(r.period)));
+    const ended = lessons.filter((l) => toMs(l.date, l.end_time) < now).filter((l) => !recs.has(String(l.period)));
+    if (!ended.length) return '';
+    const l = ended[ended.length - 1];
+    return `<div class="tquick"><span style="font-size:11px;color:var(--dim);align-self:center">${escapeHtml(c.class_name)} 第${l.period}节：</span>
+      <button class="green" data-tq="all|${c.class_id}|${l.date}|${l.period}">全部讲完</button>
+      <button class="orange" data-tq="part|${c.class_id}|${l.date}|${l.period}">讲了部分</button></div>`;
+  }
+
+  async function phoneQuickRecord(act, classId, date, period) {
+    try {
+      const c = (teachData.classes || []).find((x) => x.class_id === classId);
+      if (!c) return;
+      const sug = (c.suggestion || []).filter((i) => i.kind === 'continue' || i.kind === 'new_lesson');
+      const base = sug[0] || {};
+      const actualText = (c.suggestion || []).map((i) => i.text).filter(Boolean).slice(0, 3).join('；') || '按建议完成';
+      const isAll = act === 'all';
+      await jfetch('/api/teaching-records', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          class_id: classId, date, period, record_kind: 'learn',
+          lesson_book: base.book || 'guide', lesson_code: base.code || '', lesson_title: base.title || '',
+          coverage: isAll ? 'all' : 'part',
+          actual: actualText + (isAll ? '' : '（部分完成）'),
+          planned: (c.suggestion || []).map((i) => i.text).filter(Boolean).join('；'),
+          unfinished: isAll ? '' : (base.range || ''),
+          task_type: 'class', updated_by: 'phone',
+        }),
+      });
+      await loadTeach();
+      renderTeach();
+      openModal('已记录', '已按建议记下这一节。进度和下节课建议已更新。');
+    } catch (e) {
+      openModal('记录失败', '局域网直连才支持快速记录：' + escapeHtml(String(e.message || e)));
+    }
+  }
 
   /* ---------- 启动 ---------- */
   (async () => {
